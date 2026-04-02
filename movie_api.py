@@ -1,7 +1,7 @@
 import aiohttp
 from config import TMDB_API_KEY
 import random
-
+import logging
 BASE_URL = "https://api.themoviedb.org/3"
 
 async def discover_movie(genre_id: int, year_from: int, year_to: int, is_adult: bool, excluded_ids: list) -> dict:
@@ -47,5 +47,11 @@ async def discover_movie(genre_id: int, year_from: int, year_to: int, is_adult: 
                 elif movies:
                     # Если все просмотрены на этой странице, можно просто вернуть первый попавшийся
                     # Но лучше сказать, что нет новых. Здесь возвращаем None как признак
+                    logging.warning(f"All movies on page {page} already seen.")
                     return None
+                else:
+                    logging.warning(f"No movies returned by TMDB for page {page}. Params: {params}")
+            else:
+                text = await resp.text()
+                logging.error(f"TMDB API error: {resp.status} - {text}")
             return None
